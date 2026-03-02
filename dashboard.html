@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>/// SYSTEM DASHBOARD /// AI WORKSHOP</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* =========================================
+           ACID GRAPHICS DASHBOARD STYLES
+           ========================================= */
+        :root {
+            --acid-green: #CCFF00;
+            --acid-black: #000000;
+            --acid-gray: #1A1A1A;
+            --acid-dark-gray: #333333;
+            --acid-light-gray: #888888;
+            --border-width: 2px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            cursor: crosshair;
+        }
+
+        body {
+            background-color: var(--acid-black);
+            color: var(--acid-green);
+            font-family: 'Space Mono', 'Noto Sans TC', monospace;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .marquee-container {
+            width: 100%;
+            background: var(--acid-green);
+            color: var(--acid-black);
+            font-family: 'Syncopate', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 5px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            border-bottom: 3px solid var(--acid-dark-gray);
+            position: fixed;
+            top: 0;
+            z-index: 100;
+        }
+
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 60px auto 0;
+            padding: 2rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 3rem;
+            border-bottom: var(--border-width) solid var(--acid-dark-gray);
+            padding-bottom: 1rem;
+        }
+
+        .distorted-title {
+            font-family: 'Syncopate', sans-serif;
+            font-size: clamp(2rem, 4vw, 4rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            transform: scaleX(1.2) skewX(-15deg);
+            transform-origin: left bottom;
+            text-shadow: 3px 3px 0px var(--acid-dark-gray);
+            letter-spacing: -2px;
+            margin-left: 10px;
+        }
+
+        .refresh-btn {
+            background: transparent;
+            color: var(--acid-green);
+            border: 2px solid var(--acid-green);
+            padding: 0.5rem 1.5rem;
+            font-family: 'Space Mono', monospace;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .refresh-btn:hover {
+            background: var(--acid-green);
+            color: var(--acid-black);
+            box-shadow: 0 0 15px rgba(204, 255, 0, 0.5);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .kpi-card {
+            background: var(--acid-gray);
+            border: var(--border-width) solid var(--acid-dark-gray);
+            padding: 2rem;
+            position: relative;
+            transition: border-color 0.3s;
+        }
+
+        .kpi-card:hover {
+            border-color: var(--acid-green);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            width: 20px;
+            height: 20px;
+            border-top: 2px solid var(--acid-green);
+            border-left: 2px solid var(--acid-green);
+        }
+
+        .kpi-label {
+            font-size: 0.9rem;
+            color: var(--acid-light-gray);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+
+        .kpi-value {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 4rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        @media (max-width: 1024px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-container {
+            background: var(--acid-gray);
+            border: var(--border-width) solid var(--acid-dark-gray);
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        .chart-title {
+            background: var(--acid-green);
+            color: var(--acid-black);
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            font-family: 'Syncopate', sans-serif;
+            font-weight: bold;
+            transform: skewX(-10deg);
+            margin-bottom: 1rem;
+        }
+
+        .table-container {
+            background: var(--acid-gray);
+            border: var(--border-width) solid var(--acid-dark-gray);
+            padding: 1.5rem;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            font-family: 'Syncopate', sans-serif;
+            color: var(--acid-light-gray);
+            border-bottom: 2px dashed var(--acid-dark-gray);
+            padding: 1rem;
+            font-size: 0.8rem;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--acid-dark-gray);
+            color: #fff;
+        }
+
+        tr:hover td {
+            background: rgba(204, 255, 0, 0.05);
+            color: var(--acid-green);
+        }
+
+        .loader {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: var(--acid-black);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s;
+        }
+
+        .glitch-loader {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 3rem;
+            font-weight: bold;
+            position: relative;
+        }
+        
+        .glitch-loader::before, .glitch-loader::after {
+            content: "FETCHING_DATA...";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+        }
+        .glitch-loader::before {
+            left: 2px; text-shadow: -2px 0 red;
+            animation: glitch-anim-1 1s infinite linear alternate-reverse;
+        }
+        .glitch-loader::after {
+            left: -2px; text-shadow: -2px 0 blue;
+            animation: glitch-anim-2 1.5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim-1 {
+            0% { clip-path: inset(20% 0 80% 0); }
+            50% { clip-path: inset(60% 0 10% 0); }
+            100% { clip-path: inset(30% 0 20% 0); }
+        }
+        @keyframes glitch-anim-2 {
+            0% { clip-path: inset(10% 0 60% 0); }
+            50% { clip-path: inset(30% 0 20% 0); }
+            100% { clip-path: inset(5% 0 80% 0); }
+        }
+
+        ::selection { background: var(--acid-green); color: var(--acid-black); }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: var(--acid-black); border: 1px solid var(--acid-dark-gray); }
+        ::-webkit-scrollbar-thumb { background: var(--acid-dark-gray); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--acid-green); }
+    </style>
+</head>
+<body>
+
+    <!-- 雜訊效果 -->
+    <div class="noise-overlay"></div>
+
+    <!-- 頂部跑馬燈 -->
+    <div class="marquee-container">
+        <div class="marquee-content">
+            /// LIVE DATA FEED /// SECURE CONNECTION /// ADMIN OVERRIDE /// CHIMEI MEDICAL CENTER /// REAL-TIME ANALYTICS /// LIVE DATA FEED /// SECURE CONNECTION ///
+        </div>
+    </div>
+
+    <!-- 載入畫面 -->
+    <div id="loader" class="loader">
+        <div class="glitch-loader">FETCHING_DATA...</div>
+    </div>
+
+    <main class="container">
+        <header class="header">
+            <div>
+                <h1 class="distorted-title">DATA_HUB</h1>
+                <p style="color: var(--acid-light-gray); margin-top: 10px;">[ 報名數據儀表板 ] 即時監控系統</p>
+            </div>
+            <button class="refresh-btn" onclick="fetchData()">[ SYNC DATA ]</button>
+        </header>
+
+        <!-- KPI 數據區 -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">TOTAL REGISTRATIONS // 總報名人數</div>
+                <div class="kpi-value" id="kpi-total">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">AVERAGE CONFIDENCE // 平均信心指數</div>
+                <div class="kpi-value" id="kpi-confidence">0.0</div>
+            </div>
+            <div class="kpi-card" style="border-color: var(--acid-green);">
+                <div class="kpi-label">LAST UPDATE // 最後更新時間</div>
+                <div class="kpi-value" id="kpi-time" style="font-size: 1.5rem; margin-top: 2rem; color: var(--acid-green);">--:--:--</div>
+            </div>
+        </div>
+
+        <!-- 圖表區 -->
+        <div class="chart-grid">
+            <div class="chart-container">
+                <div class="chart-title">AI USAGE FREQ // AI 使用頻率</div>
+                <canvas id="freqChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <div class="chart-title">JOB TITLES // 參加者職稱分佈</div>
+                <canvas id="jobChart"></canvas>
+            </div>
+            <div class="chart-container" style="grid-column: 1 / -1;">
+                <div class="chart-title">REQUIRED TOOLS // 需求痛點分析</div>
+                <canvas id="painPointChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 最新報名名單 -->
+        <div class="table-container">
+            <div class="chart-title">LATEST LOGS // 最新報名紀錄 (前10筆)</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>TIMESTAMP / 時間</th>
+                        <th>NAME / 姓名</th>
+                        <th>DEPT / 單位</th>
+                        <th>TITLE / 職稱</th>
+                        <th>AI LEVEL / 頻率</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <!-- 資料將透過 JS 注入 -->
+                </tbody>
+            </table>
+        </div>
+        
+        <br><br><br>
+    </main>
+
+    <script>
+        // 您的 Google Apps Script 網頁應用程式網址 (GET/POST 都在此)
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx-70zH72_tCHLqRSyEILz5ylzffnlICEBoNHzgPuGWrqhfnlydXo_TMXtrLWfROybEog/exec';
+
+        // Chart 實例儲存
+        let charts = {};
+
+        // 初始化 Chart.js 全域設定 (Acid 風格)
+        Chart.defaults.color = '#888888';
+        Chart.defaults.font.family = "'Space Mono', monospace";
+        Chart.defaults.plugins.legend.labels.color = '#fff';
+
+        // 定義共用顏色
+        const acidColors = {
+            green: '#CCFF00',
+            greenTrans: 'rgba(204, 255, 0, 0.2)',
+            white: '#FFFFFF',
+            gray: '#333333',
+            dark: '#1A1A1A'
+        };
+
+        // 啟動時抓取資料
+        window.onload = fetchData;
+
+        function fetchData() {
+            document.getElementById('loader').style.display = 'flex';
+            
+            // 加入時間戳避免快取，並加上 redirect 屬性以解決 GAS 的跨域導向問題
+            const fetchUrl = SCRIPT_URL + '?t=' + new Date().getTime();
+            
+            fetch(fetchUrl, {
+                method: 'GET',
+                redirect: 'follow', // 確保跟隨 Google 的 302 重新導向
+                headers: {
+                    'Accept': 'application/json'
+                }
+            })
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error(`HTTP error! status: ${res.status}`);
+                    }
+                    return res.json();
+                })
+                .then(response => {
+                    if(response.status === 'success') {
+                        processData(response.data);
+                    } else {
+                        console.error("API Error:", response.message);
+                        alert("[ SYSTEM ERROR ] 獲取資料失敗: " + response.message);
+                    }
+                })
+                .catch(err => {
+                    console.error("Fetch Error:", err);
+                    alert("[ SYSTEM ERROR ] 網路連線中斷或 CORS 遭到阻擋 (Failed to fetch)。\n\n💡 關鍵解決提示：\nGoogle Apps Script 儲存程式碼後不會自動更新網址功能！\n請回到您的 Apps Script 畫面執行以下步驟：\n1. 點擊右上角「部署」->「管理部署作業」。\n2. 點擊右上角「編輯 (鉛筆圖示)」。\n3. 【版本】請選擇「新版本」。\n4. 確保【誰可以存取】為「所有人」。\n5. 點擊「部署」，然後重新整理此網頁。");
+                })
+                .finally(() => {
+                    // 隱藏 Loader
+                    setTimeout(() => {
+                        document.getElementById('loader').style.opacity = '0';
+                        setTimeout(() => document.getElementById('loader').style.display = 'none', 500);
+                    }, 800);
+                });
+        }
+
+        function processData(data) {
+            // 更新更新時間
+            const now = new Date();
+            document.getElementById('kpi-time').innerText = now.toLocaleTimeString('zh-TW', { hour12: false });
+
+            // 若沒有資料
+            if(data.length === 0) {
+                document.getElementById('kpi-total').innerText = '0';
+                return;
+            }
+
+            // 1. KPI 總數
+            document.getElementById('kpi-total').innerText = data.length;
+
+            // 2. 平均信心指數
+            let totalConf = 0;
+            let confCount = 0;
+            data.forEach(row => {
+                let conf = parseInt(row['信心分數']);
+                if(!isNaN(conf)) {
+                    totalConf += conf;
+                    confCount++;
+                }
+            });
+            let avgConf = confCount > 0 ? (totalConf / confCount).toFixed(1) : 0;
+            document.getElementById('kpi-confidence').innerText = avgConf;
+
+            // 3. 統計：使用頻率
+            const freqCounts = {"重度":0, "中度":0, "輕度":0, "新手":0};
+            // 4. 統計：職稱
+            const jobCounts = {};
+            // 5. 統計：痛點 (可能包含逗號)
+            const painCounts = {};
+
+            data.forEach(row => {
+                // 頻率
+                let freq = row['AI 使用頻率'];
+                if(freq && freqCounts[freq] !== undefined) freqCounts[freq]++;
+                
+                // 職稱
+                let job = row['職稱'];
+                if(job) {
+                    // 若是"其他:"開頭，統一歸類為"其他"以利圖表顯示
+                    if(job.startsWith('其他')) job = '其他';
+                    jobCounts[job] = (jobCounts[job] || 0) + 1;
+                }
+
+                // 痛點
+                let pain = row['需求痛點'];
+                if(pain) {
+                    pain.split(',').forEach(p => {
+                        let trimmed = p.trim();
+                        if(trimmed) {
+                            painCounts[trimmed] = (painCounts[trimmed] || 0) + 1;
+                        }
+                    });
+                }
+            });
+
+            // 繪製圖表
+            renderFreqChart(freqCounts);
+            renderJobChart(jobCounts);
+            renderPainPointChart(painCounts);
+
+            // 渲染表格 (最新的在最上，取前10筆)
+            renderTable(data.reverse().slice(0, 10));
+        }
+
+        // ================= Chart 渲染函數 =================
+        function renderFreqChart(dataMap) {
+            const ctx = document.getElementById('freqChart').getContext('2d');
+            if(charts.freq) charts.freq.destroy();
+
+            charts.freq = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(dataMap),
+                    datasets: [{
+                        label: '人數',
+                        data: Object.values(dataMap),
+                        backgroundColor: acidColors.greenTrans,
+                        borderColor: acidColors.green,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: acidColors.gray }, ticks: { stepSize: 1, color: '#fff' } },
+                        x: { grid: { color: acidColors.gray }, ticks: { color: '#fff' } }
+                    }
+                }
+            });
+        }
+
+        function renderJobChart(dataMap) {
+            const ctx = document.getElementById('jobChart').getContext('2d');
+            if(charts.job) charts.job.destroy();
+
+            // 生成漸層或不同灰階配色搭配螢光綠
+            const bgColors = [acidColors.greenTrans, 'rgba(255,255,255,0.1)', 'rgba(136,136,136,0.2)', 'rgba(51,51,51,0.5)', 'rgba(255,255,255,0.3)'];
+            const borderColors = [acidColors.green, acidColors.white, acidColors.lightGray, acidColors.gray, acidColors.white];
+
+            charts.job = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(dataMap),
+                    datasets: [{
+                        data: Object.values(dataMap),
+                        backgroundColor: bgColors,
+                        borderColor: borderColors,
+                        borderWidth: 2,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'right' }
+                    }
+                }
+            });
+        }
+
+        function renderPainPointChart(dataMap) {
+            const ctx = document.getElementById('painPointChart').getContext('2d');
+            if(charts.pain) charts.pain.destroy();
+
+            // 排序，大到小
+            const sortedKeys = Object.keys(dataMap).sort((a,b) => dataMap[b] - dataMap[a]);
+            const sortedValues = sortedKeys.map(k => dataMap[k]);
+
+            charts.pain = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sortedKeys,
+                    datasets: [{
+                        label: '需求票數',
+                        data: sortedValues,
+                        backgroundColor: acidColors.greenTrans,
+                        borderColor: acidColors.white,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', // 橫向長條圖
+                    responsive: true,
+                    scales: {
+                        x: { beginAtZero: true, grid: { color: acidColors.gray }, ticks: { stepSize: 1, color: '#fff' } },
+                        y: { grid: { display: false }, ticks: { color: acidColors.green } }
+                    }
+                }
+            });
+        }
+
+        // ================= Table 渲染 =================
+        function renderTable(rows) {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = ''; // 清空
+
+            rows.forEach(row => {
+                const tr = document.createElement('tr');
+                
+                // 處理時間格式，如果太長就截斷
+                let timeStr = row['報名時間'] || 'N/A';
+                
+                tr.innerHTML = `
+                    <td style="color: var(--acid-light-gray);">${timeStr}</td>
+                    <td style="font-weight: bold;">${row['姓名'] || '---'}</td>
+                    <td>${row['單位'] || '---'}</td>
+                    <td>${row['職稱'] || '---'}</td>
+                    <td>
+                        <span style="background: var(--acid-green); color: black; padding: 2px 5px; font-size: 0.8rem; font-weight:bold;">
+                            ${row['AI 使用頻率'] || '---'}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+</body>
+</html>
