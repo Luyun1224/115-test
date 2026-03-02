@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【教育訓練報名表】生成式 AI 驅動教學行政效率翻倍工作坊</title>
+    <!-- 引入 Google Fonts: Space Mono (數據/代碼感), Syncopate (寬體/擴張感), Noto Sans TC (繁中) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+    <!-- 引入 Three.js 用於 3D 液態金屬背景 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        /* =========================================
+           ACID GRAPHICS / NEON BRUTALISM STYLES
+           ========================================= */
+        :root {
+            --acid-green: #CCFF00;
+            --acid-black: #000000;
+            --acid-gray: #1A1A1A;
+            --acid-dark-gray: #333333;
+            --acid-light-gray: #888888;
+            --border-width: 2px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            cursor: crosshair; /* 實驗性游標 */
+        }
+
+        body {
+            background-color: var(--acid-black);
+            color: var(--acid-green);
+            font-family: 'Space Mono', 'Noto Sans TC', monospace;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* 雜訊覆蓋層 */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* 3D 背景畫布 */
+        #webgl-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            opacity: 0.8;
+        }
+
+        /* 跑馬燈 */
+        .marquee-container {
+            width: 100%;
+            background: var(--acid-green);
+            color: var(--acid-black);
+            font-family: 'Syncopate', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 5px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            border-bottom: 3px solid var(--acid-dark-gray);
+            position: relative;
+            z-index: 10;
+        }
+
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 15s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 扭曲標題區 */
+        .header-section {
+            margin-bottom: 4rem;
+            position: relative;
+        }
+
+        .distorted-title {
+            font-family: 'Noto Sans TC', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            text-transform: uppercase;
+            transform: scaleX(1.1) skewX(-10deg);
+            text-shadow: 4px 4px 0px var(--acid-dark-gray), -2px -2px 10px rgba(204, 255, 0, 0.5);
+            margin-bottom: 1rem;
+            letter-spacing: -2px;
+        }
+
+        .glitch-text {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .glitch-text::before, .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--acid-black);
+        }
+        
+        .glitch-text::before {
+            left: 3px;
+            text-shadow: -2px 0 red;
+            animation: glitch-anim-1 2s infinite linear alternate-reverse;
+        }
+        
+        .glitch-text::after {
+            left: -3px;
+            text-shadow: -2px 0 blue;
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim-1 {
+            0% { clip-path: inset(20% 0 80% 0); }
+            20% { clip-path: inset(60% 0 10% 0); }
+            40% { clip-path: inset(40% 0 50% 0); }
+            60% { clip-path: inset(80% 0 5% 0); }
+            80% { clip-path: inset(10% 0 70% 0); }
+            100% { clip-path: inset(30% 0 20% 0); }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% { clip-path: inset(10% 0 60% 0); }
+            20% { clip-path: inset(30% 0 20% 0); }
+            40% { clip-path: inset(70% 0 10% 0); }
+            60% { clip-path: inset(20% 0 50% 0); }
+            80% { clip-path: inset(50% 0 30% 0); }
+            100% { clip-path: inset(5% 0 80% 0); }
+        }
+
+        .subtitle {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2rem;
+            color: var(--acid-light-gray);
+            border-left: 4px solid var(--acid-green);
+            padding-left: 1rem;
+            margin-top: 1rem;
+            max-width: 800px;
+        }
+
+        /* 剩餘容額標籤 */
+        .capacity-badge {
+            display: inline-block;
+            background: rgba(204, 255, 0, 0.1);
+            color: var(--acid-green);
+            border: 2px solid var(--acid-green);
+            padding: 0.5rem 1.5rem;
+            margin-top: 1.5rem;
+            font-family: 'Syncopate', 'Noto Sans TC', sans-serif;
+            font-weight: 900;
+            font-size: 1.2rem;
+            transform: skewX(-15deg);
+            box-shadow: 4px 4px 0px rgba(204, 255, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .capacity-badge.full {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff3333;
+            border-color: #ff3333;
+            box-shadow: 4px 4px 0px rgba(255, 0, 0, 0.3);
+            animation: pulse-red 1.5s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 0, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); }
+        }
+
+        /* 網格佈局 */
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 3rem;
+        }
+
+        @media (max-width: 1024px) {
+            .layout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 區塊通用樣式 */
+        .panel {
+            background: rgba(26, 26, 26, 0.7);
+            border: var(--border-width) solid var(--acid-dark-gray);
+            padding: 2rem;
+            position: relative;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .panel:hover {
+            border-color: var(--acid-green);
+            box-shadow: 0 0 20px rgba(204, 255, 0, 0.1);
+        }
+
+        /* 裝飾性角標 */
+        .panel::before, .panel::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            border: 2px solid var(--acid-green);
+        }
+        .panel::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+        .panel::after { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+        .section-title {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 1.5rem;
+            color: var(--acid-black);
+            background: var(--acid-green);
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            margin-bottom: 2rem;
+            transform: skewX(-15deg);
+            margin-left: 10px;
+        }
+
+        /* 資訊列表 */
+        .info-list {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+        .info-list li {
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed var(--acid-dark-gray);
+            display: flex;
+            flex-direction: column;
+        }
+        .info-list strong {
+            color: var(--acid-light-gray);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .info-list span {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        /* 議程表 */
+        .agenda-item {
+            margin-bottom: 1.5rem;
+            border-left: 2px solid var(--acid-dark-gray);
+            padding-left: 1rem;
+            position: relative;
+        }
+        .agenda-item::before {
+            content: '>';
+            position: absolute;
+            left: -11px;
+            top: 0;
+            background: var(--acid-black);
+            color: var(--acid-green);
+            font-weight: bold;
+        }
+        .agenda-item:hover {
+            border-left-color: var(--acid-green);
+        }
+        .agenda-time {
+            color: var(--acid-green);
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 0.2rem;
+        }
+        .agenda-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        .agenda-desc {
+            color: var(--acid-light-gray);
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+
+        /* 表單樣式 */
+        .form-group {
+            margin-bottom: 2rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            color: #fff;
+            font-size: 1.1rem;
+        }
+
+        .form-label .required {
+            color: var(--acid-green);
+            margin-left: 5px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* 銳利輸入框 */
+        .form-control {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--acid-dark-gray);
+            color: var(--acid-green);
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            padding: 0.8rem 0;
+            transition: all 0.3s;
+            border-radius: 0;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-bottom-color: var(--acid-green);
+            background: rgba(204, 255, 0, 0.05);
+            padding-left: 0.5rem;
+        }
+
+        textarea.form-control {
+            border: 2px solid var(--acid-dark-gray);
+            padding: 0.8rem;
+            min-height: 120px;
+            resize: vertical;
+        }
+        textarea.form-control:focus {
+            border-color: var(--acid-green);
+        }
+
+        /* 客製化 Radio 與 Checkbox */
+        .radio-group, .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .custom-control {
+            position: relative;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding-left: 35px;
+            color: var(--acid-light-gray);
+            transition: color 0.2s;
+        }
+
+        .custom-control:hover {
+            color: #fff;
+        }
+
+        .custom-control input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+
+        .control-indicator {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            height: 20px;
+            width: 20px;
+            background: transparent;
+            border: 2px solid var(--acid-dark-gray);
+            transition: all 0.3s;
+        }
+
+        /* Radio 形狀為銳利菱形 */
+        .custom-radio .control-indicator {
+            transform: translateY(-50%) rotate(45deg);
+        }
+
+        /* 選中狀態 */
+        .custom-control input:checked ~ .control-indicator {
+            background: var(--acid-green);
+            border-color: var(--acid-green);
+            box-shadow: 0 0 10px rgba(204, 255, 0, 0.5);
+        }
+
+        .custom-control input:checked ~ .control-text {
+            color: var(--acid-green);
+            font-weight: bold;
+        }
+
+        /* 提交按鈕 */
+        .submit-btn {
+            background: var(--acid-green);
+            color: var(--acid-black);
+            font-family: 'Syncopate', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border: none;
+            padding: 1.5rem 3rem;
+            width: 100%;
+            text-transform: uppercase;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            transform: skewX(-5deg);
+            margin-top: 2rem;
+        }
+        
+        .submit-btn:disabled {
+            background: var(--acid-dark-gray);
+            color: var(--acid-light-gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .submit-btn:not(:disabled)::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+            transition: all 0.5s;
+        }
+
+        .submit-btn:not(:disabled):hover {
+            background: #fff;
+            box-shadow: 0 0 30px rgba(204, 255, 0, 0.8);
+            transform: skewX(-5deg) scale(1.02);
+        }
+
+        .submit-btn:not(:disabled):hover::before {
+            left: 100%;
+        }
+
+        /* 底部資訊 */
+        .footer-info {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--acid-dark-gray);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--acid-light-gray);
+        }
+        
+        @media (max-width: 768px) {
+            .footer-info {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        /* 裝飾性標籤 */
+        .badge {
+            position: absolute;
+            background: var(--acid-green);
+            color: var(--acid-black);
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            font-family: 'Space Mono';
+            text-transform: uppercase;
+        }
+        .badge.top-right { top: -10px; right: 20px; }
+        .badge.bottom-left { bottom: -10px; left: 20px; }
+
+        /* 自訂 Alert Modal */
+        #custom-alert {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.9);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        .alert-box {
+            background: var(--acid-black);
+            border: 2px solid var(--acid-green);
+            padding: 3rem;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 0 50px rgba(204, 255, 0, 0.2);
+            transform: skewX(-5deg);
+        }
+        .alert-box h2 {
+            font-family: 'Syncopate', sans-serif;
+            color: var(--acid-green);
+            margin-bottom: 1rem;
+        }
+        .alert-box p {
+            color: #fff;
+            margin-bottom: 2rem;
+        }
+        .close-alert {
+            background: transparent;
+            border: 1px solid var(--acid-green);
+            color: var(--acid-green);
+            padding: 0.5rem 2rem;
+            cursor: pointer;
+            font-family: 'Space Mono';
+            transition: all 0.3s;
+        }
+        .close-alert:hover {
+            background: var(--acid-green);
+            color: var(--acid-black);
+        }
+
+        ::selection {
+            background: var(--acid-green);
+            color: var(--acid-black);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--acid-black);
+            border-left: 1px solid var(--acid-dark-gray);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--acid-dark-gray);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--acid-green);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 雜訊效果 -->
+    <div class="noise-overlay"></div>
+
+    <!-- Three.js 3D 背景畫布 -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- 頂部跑馬燈 -->
+    <div class="marquee-container">
+        <div class="marquee-content">
+            /// GENERATIVE AI WORKSHOP /// EFFICIENCY SCALING /// DATA DRIVEN /// CHIMEI MEDICAL CENTER /// PROMPT ENGINEERING /// SYSTEM OVERRIDE /// 
+            /// GENERATIVE AI WORKSHOP /// EFFICIENCY SCALING /// DATA DRIVEN /// CHIMEI MEDICAL CENTER /// PROMPT ENGINEERING /// SYSTEM OVERRIDE ///
+        </div>
+    </div>
+
+    <main class="container">
+        <!-- 標題區塊 -->
+        <header class="header-section">
+            <div class="distorted-title glitch-text" data-text="生成式 AI 驅動">生成式 AI 驅動</div>
+            <div class="distorted-title" style="color: #fff; text-shadow: none; font-size: clamp(1.5rem, 4vw, 3rem); transform: skewX(10deg);">教學行政效率翻倍工作坊</div>
+            <div class="subtitle">
+                [ INIT_PROCESS ] 本工作坊旨在介紹生成式 AI (如 ChatGPT, Gemini) 的核心原理，並深入探討如何將其應用於教學部的日常行政、專案管理與文書處理中，以數據驅動決策，提升團隊效率與應變能力。
+            </div>
+            
+            <!-- 剩餘容額顯示區 -->
+            <div class="capacity-badge" id="capacityBadge">
+                [ QUOTA ] 剩餘名額：<span id="seatsCount">CALCULATING...</span> / 30
+            </div>
+
+            <div class="badge top-right">REQ_01</div>
+        </header>
+
+        <div class="layout-grid">
+            
+            <!-- 左欄：資訊與議程 -->
+            <aside>
+                <div class="panel" style="margin-bottom: 3rem;">
+                    <div class="badge bottom-left">DATA_NODE</div>
+                    <h2 class="section-title">一、 活動資訊</h2>
+                    <ul class="info-list">
+                        <li>
+                            <strong>Date / 日期</strong>
+                            <span>2026 年 03 月 14 日 (週六)</span>
+                        </li>
+                        <li>
+                            <strong>Time / 時間</strong>
+                            <span>14:00 - 17:00 (共 3 小時)</span>
+                        </li>
+                        <li>
+                            <strong>Location / 地點</strong>
+                            <span>第五醫療大樓 5F 552 會議室</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="panel">
+                    <h2 class="section-title">二、 活動議程</h2>
+                    
+                    <div class="agenda-item">
+                        <div class="agenda-time">14:00 - 14:15</div>
+                        <div class="agenda-title">報到與暖身 (Check-in)</div>
+                        <div class="agenda-desc">領取講義、連接設備，並進行簡單的數位工具破冰。</div>
+                    </div>
+                    
+                    <div class="agenda-item">
+                        <div class="agenda-time">14:15 - 15:00</div>
+                        <div class="agenda-title">Session 1: 與 AI 共舞的藝術</div>
+                        <div class="agenda-desc">從指令工程 (Prompt Engineering) 入門。學習如何精準下指令，讓 AI 成為最強秘書。</div>
+                    </div>
+
+                    <div class="agenda-item" style="border-left-style: dashed;">
+                        <div class="agenda-time">15:00 - 15:10</div>
+                        <div class="agenda-title" style="color: var(--acid-green);">中場休息 (Break)</div>
+                    </div>
+
+                    <div class="agenda-item">
+                        <div class="agenda-time">15:10 - 16:00</div>
+                        <div class="agenda-title">Session 2: 行政痛點擊破案例</div>
+                        <div class="agenda-desc">利用 AI 快速生成活動企劃、自動整理會議紀錄、優化問卷數據分析。</div>
+                    </div>
+
+                    <div class="agenda-item">
+                        <div class="agenda-time">16:00 - 16:40</div>
+                        <div class="agenda-title">Workshop: AI 實戰演練</div>
+                        <div class="agenda-desc">分組工作坊：利用手邊文件，現場進行 AI 工具優化與實作。</div>
+                    </div>
+
+                    <div class="agenda-item">
+                        <div class="agenda-time">16:40 - 17:00</div>
+                        <div class="agenda-title">總結與問答 (Q&A)</div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 右欄：報名表單 -->
+            <section>
+                <form id="registrationForm" class="panel" style="border-color: var(--acid-light-gray);">
+                    <div class="badge top-right" style="background: #fff;">INPUT_REQ</div>
+                    
+                    <h2 class="section-title">三、 報名基本資料</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">姓名 <span class="required">*</span></label>
+                        <input type="text" class="form-control" required placeholder="Enter your name...">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">電子郵件 (Email) <span class="required">*</span></label>
+                        <input type="email" class="form-control" required placeholder="Enter your email...">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">單位 <span class="required">*</span></label>
+                        <input type="text" class="form-control" required placeholder="Enter your department...">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">職稱 <span class="required">*</span></label>
+                        <div class="radio-group">
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="jobTitle" value="醫師" required>
+                                <span class="control-indicator"></span>
+                                <span class="control-text">醫師</span>
+                            </label>
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="jobTitle" value="護理師">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">護理師</span>
+                            </label>
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="jobTitle" value="醫事人員">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">醫事人員</span>
+                            </label>
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="jobTitle" value="行政人員">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">行政人員</span>
+                            </label>
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="jobTitle" id="otherJobTitleTrigger" value="其他">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">其他</span>
+                            </label>
+                            <input type="text" id="otherJobTitleInput" class="form-control" placeholder="請註明..." style="display: none; margin-top: 5px;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">是否需要茶水點心？</label>
+                        <div class="radio-group" style="flex-direction: row; gap: 2rem;">
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="refreshment" value="是" checked>
+                                <span class="control-indicator"></span>
+                                <span class="control-text">是 (YES)</span>
+                            </label>
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="refreshment" value="否">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">否 (NO)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <br><br>
+                    <h2 class="section-title">四、 數位能力與需求調查</h2>
+
+                    <div class="form-group">
+                        <label class="form-label">6. 【AI 使用頻率】您目前的 AI 工具使用頻率為何？ (單選)</label>
+                        <div class="radio-group">
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="aiFrequency" value="重度" required>
+                                <span class="control-indicator"></span>
+                                <span class="control-text">重度使用者 (每天都會使用)</span>
+                            </label>
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="aiFrequency" value="中度">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">中度使用者 (每週使用 2-3 次)</span>
+                            </label>
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="aiFrequency" value="輕度">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">輕度使用者 (偶爾想到才用，一個月不到 1 次)</span>
+                            </label>
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="aiFrequency" value="新手">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">新手 (聽過但完全沒用過)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">7. 【工具經驗】您曾經嘗試過哪些生成式 AI 工具？ (可複選)</label>
+                        <div class="checkbox-group">
+                            <label class="custom-control custom-checkbox">
+                                <input type="checkbox" name="tools" value="ChatGPT">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">ChatGPT (OpenAI)</span>
+                            </label>
+                            <label class="custom-control custom-checkbox">
+                                <input type="checkbox" name="tools" value="Gemini">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">Gemini (Google)</span>
+                            </label>
+                            <label class="custom-control custom-checkbox">
+                                <input type="checkbox" name="tools" value="Copilot">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">Copilot (Microsoft)</span>
+                            </label>
+                            <label class="custom-control custom-checkbox">
+                                <input type="checkbox" name="tools" value="Midjourney">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">Midjourney / DALL-E (繪圖類)</span>
+                            </label>
+                            <label class="custom-control custom-checkbox">
+                                <input type="checkbox" name="tools" value="Writing">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">寫作輔助工具 (如 Notion AI, Grammarly)</span>
+                            </label>
+                            <label class="custom-control custom-checkbox">
+                                <input type="checkbox" name="tools" value="None">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">完全沒用過</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">8. 【信心指數】您對於「將 AI 應用在工作上」的信心分數？ (1-5分)</label>
+                        <div class="radio-group" style="flex-direction: row; flex-wrap: wrap; gap: 1.5rem;">
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="confidence" value="1" required>
+                                <span class="control-indicator"></span>
+                                <span class="control-text">1分 (非常沒信心)</span>
+                            </label>
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="confidence" value="2">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">2分</span>
+                            </label>
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="confidence" value="3">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">3分 (普通)</span>
+                            </label>
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="confidence" value="4">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">4分</span>
+                            </label>
+                            <label class="custom-control custom-radio">
+                                <input type="radio" name="confidence" value="5">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">5分 (非常有信心)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">9. 【需求痛點】在行政工作中，您最希望 AI 幫您解決哪一類問題？ <span style="color:var(--acid-green);">(至多選 2 項)</span></label>
+                        <div class="checkbox-group" id="painPointsGroup">
+                            <label class="custom-control custom-checkbox">
+                                <input type="checkbox" name="painPoints" value="文案撰寫">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">文案撰寫 (公文、新聞稿、信件潤飾)</span>
+                            </label>
+                            <label class="custom-control custom-checkbox">
+                                <input type="checkbox" name="painPoints" value="會議記錄">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">會議記錄 (逐字稿整理、摘要重點)</span>
+                            </label>
+                            <label class="custom-control custom-checkbox">
+                                <input type="checkbox" name="painPoints" value="數據處理">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">數據處理 (Excel 公式生成、數據分析解讀)</span>
+                            </label>
+                            <label class="custom-control custom-checkbox">
+                                <input type="checkbox" name="painPoints" value="簡報製作">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">簡報製作 (PPT 大綱生成、排版設計)</span>
+                            </label>
+                            <label class="custom-control custom-checkbox">
+                                <input type="checkbox" name="painPoints" value="資訊檢索">
+                                <span class="control-indicator"></span>
+                                <span class="control-text">資訊檢索 (快速找法規、整理文獻)</span>
+                            </label>
+                        </div>
+                        <p id="painPointWarning" style="color: red; font-size: 0.9rem; margin-top: 5px; display: none;">[ ERROR ] 系統覆載：最多只能選擇 2 項！</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">10. 【會前補充】您目前在行政工作上遇到的最大困難，或想對講師說的話：</label>
+                        <textarea class="form-control" placeholder="Write your thoughts here... // 留下您的想法..."></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Transmit Data // 送出報名</button>
+                </form>
+            </section>
+        </div>
+
+        <!-- 頁尾資訊 -->
+        <footer class="footer-info">
+            <div>
+                <strong>主辦單位：</strong> 奇美醫院教學部<br>
+                <strong>聯絡人：</strong> 盧英云 (分機57425)
+            </div>
+            <div style="text-align: right;">
+                <span style="color: var(--acid-green);">[ SYSTEM MSG ]</span> 本報名資料僅供本次研討會聯繫與餐點統計使用。
+            </div>
+        </footer>
+    </main>
+
+    <!-- 底部跑馬燈 -->
+    <div class="marquee-container" style="border-top: 3px solid var(--acid-dark-gray); border-bottom: none; margin-top: 2rem;">
+        <div class="marquee-content" style="animation-direction: reverse;">
+            /// SECURE CONNECTION /// ENCRYPTED PAYLOAD /// FORM PROCESSING /// DO NOT DISCONNECT /// SECURE CONNECTION /// ENCRYPTED PAYLOAD /// FORM PROCESSING /// DO NOT DISCONNECT ///
+        </div>
+    </div>
+
+    <!-- 自訂 Alert 視窗 -->
+    <div id="custom-alert">
+        <div class="alert-box">
+            <h2>DATA TRANSMITTED</h2>
+            <p>報名資料已成功寫入系統資料庫。我們將在異次元空間期待您的到來。</p>
+            <p id="mail-feedback-msg" style="color: var(--acid-green); font-size: 0.9rem;">[ 系統提示 ] 已發送報名成功通知信至您的信箱。</p>
+            <button class="close-alert" onclick="document.getElementById('custom-alert').style.display='none'">[ ACKNOWLEDGE ]</button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 全域設定與狀態抓取
+        // ==========================================
+        // 最新更新的 Apps Script URL
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxmotck6486P4u7FpTeVJEXHYsN_0ZNqkf2YpYFCcdaZHspOxMABogTDSFvI9HkodEn3A/exec';
+        const MAX_SEATS = 30;
+
+        // 頁面載入時自動抓取剩餘容額
+        window.addEventListener('DOMContentLoaded', () => {
+            const fetchUrl = SCRIPT_URL + '?t=' + new Date().getTime();
+            
+            fetch(fetchUrl, { method: 'GET', redirect: 'follow' })
+                .then(res => res.json())
+                .then(response => {
+                    if (response.status === 'success') {
+                        const currentCount = response.data.length;
+                        const remaining = MAX_SEATS - currentCount;
+                        
+                        const countSpan = document.getElementById('seatsCount');
+                        const badge = document.getElementById('capacityBadge');
+                        const submitBtn = document.querySelector('.submit-btn');
+
+                        if (remaining <= 0) {
+                            countSpan.innerText = '0 (已額滿)';
+                            badge.classList.add('full');
+                            submitBtn.innerText = 'SYSTEM LOCKED // 已額滿';
+                            submitBtn.disabled = true;
+                        } else {
+                            countSpan.innerText = remaining;
+                        }
+                    } else {
+                        document.getElementById('seatsCount').innerText = 'ERROR';
+                    }
+                })
+                .catch(err => {
+                    console.error('無法取得名額', err);
+                    document.getElementById('seatsCount').innerText = 'OFFLINE';
+                });
+        });
+
+        // ==========================================
+        // UI 邏輯控制
+        // ==========================================
+        
+        // 職稱選擇「其他」時顯示輸入框
+        const jobRadios = document.querySelectorAll('input[name="jobTitle"]');
+        const otherJobInput = document.getElementById('otherJobTitleInput');
+        
+        jobRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if(e.target.id === 'otherJobTitleTrigger') {
+                    otherJobInput.style.display = 'block';
+                    otherJobInput.setAttribute('required', 'true');
+                } else {
+                    otherJobInput.style.display = 'none';
+                    otherJobInput.removeAttribute('required');
+                }
+            });
+        });
+
+        // 限制 Q9 痛點最多選兩項
+        const painPointCheckboxes = document.querySelectorAll('input[name="painPoints"]');
+        const warningText = document.getElementById('painPointWarning');
+
+        painPointCheckboxes.forEach(cb => {
+            cb.addEventListener('change', () => {
+                const checkedCount = document.querySelectorAll('input[name="painPoints"]:checked').length;
+                if (checkedCount > 2) {
+                    cb.checked = false; // 撤銷勾選
+                    warningText.style.display = 'block';
+                    // 螢幕閃爍特效 (Glitch effect)
+                    document.body.style.filter = 'invert(1)';
+                    setTimeout(() => { document.body.style.filter = 'none'; }, 100);
+                } else {
+                    warningText.style.display = 'none';
+                }
+            });
+        });
+
+        // 表單送出攔截
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.querySelector('.submit-btn');
+            const originalBtnText = submitBtn.innerText;
+            
+            // 變更按鈕狀態為傳輸中
+            submitBtn.innerText = 'TRANSMITTING... // 傳輸中';
+            submitBtn.disabled = true;
+
+            // 1. 收集表單資料
+            const name = document.querySelector('input[placeholder="Enter your name..."]').value;
+            const email = document.querySelector('input[placeholder="Enter your email..."]').value;
+            const department = document.querySelector('input[placeholder="Enter your department..."]').value;
+            
+            let jobTitle = document.querySelector('input[name="jobTitle"]:checked')?.value || '';
+            if (jobTitle === '其他') {
+                jobTitle = '其他: ' + document.getElementById('otherJobTitleInput').value;
+            }
+
+            const refreshment = document.querySelector('input[name="refreshment"]:checked')?.value || '';
+            const aiFrequency = document.querySelector('input[name="aiFrequency"]:checked')?.value || '';
+            
+            // 處理複選框 (擷取標籤文字並用逗號分隔)
+            const tools = Array.from(document.querySelectorAll('input[name="tools"]:checked'))
+                               .map(cb => cb.parentNode.querySelector('.control-text').innerText.trim()).join(', ');
+            
+            const confidence = document.querySelector('input[name="confidence"]:checked')?.value || '';
+            
+            const painPoints = Array.from(document.querySelectorAll('input[name="painPoints"]:checked'))
+                                    .map(cb => cb.parentNode.querySelector('.control-text').innerText.trim()).join(', ');
+
+            const thoughts = document.querySelector('textarea.form-control').value;
+
+            // 打包成 JSON 格式
+            const postData = {
+                name, email, department, jobTitle, refreshment, 
+                aiFrequency, tools, confidence, painPoints, thoughts
+            };
+
+            // 3. 發送 POST 請求
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                // 使用 text/plain 可避免 GAS 嚴格的 CORS 預檢請求限制
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(postData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    // 加入信件狀態偵測
+                    const mailMsgElement = document.getElementById('mail-feedback-msg');
+                    if (data.mail_status && data.mail_status !== "成功寄出") {
+                        // 如果寄信失敗，在畫面上用紅字告訴使用者失敗原因
+                        mailMsgElement.style.color = 'red';
+                        mailMsgElement.innerText = '[ 系統提示 ] 表單已記錄，但寄信失敗：' + data.mail_status;
+                    } else {
+                        // 寄信成功，維持正常顯示
+                        mailMsgElement.style.color = 'var(--acid-green)';
+                        mailMsgElement.innerText = '[ 系統提示 ] 已發送報名成功通知信至您的信箱。';
+                    }
+
+                    // 顯示客製化酷炫 Alert
+                    document.getElementById('custom-alert').style.display = 'flex';
+                    document.getElementById('registrationForm').reset();
+                    otherJobInput.style.display = 'none';
+                    
+                    // 重新整理容額
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 4000);
+                } else {
+                    alert('[ ERROR ] 資料庫寫入異常，錯誤代碼：' + data.message);
+                    submitBtn.innerText = originalBtnText;
+                    submitBtn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error!', error.message);
+                alert('[ ERROR ] 系統連線失敗，請檢查網路連線或稍後再試。');
+                submitBtn.innerText = originalBtnText;
+                submitBtn.disabled = false;
+            });
+        });
+
+        // ==========================================
+        // Three.js 3D 液態金屬 (Chrome Blob) 背景
+        // ==========================================
+        
+        const canvas = document.getElementById('webgl-canvas');
+        
+        // 場景與相機設定
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 15;
+
+        // 渲染器設定 (支援透明背景與抗鋸齒)
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // 建立幾何體 (複雜的扭結，具備前衛感)
+        const geometry = new THREE.TorusKnotGeometry(4, 1.2, 200, 32);
+        
+        // 液態金屬/鉻 材質設定
+        const material = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            metalness: 1.0,     // 完全金屬
+            roughness: 0.15,    // 非常光滑
+            wireframe: false
+        });
+
+        const torusKnot = new THREE.Mesh(geometry, material);
+        // 偏置位置到畫面右側背景
+        torusKnot.position.x = 5;
+        scene.add(torusKnot);
+
+        // 光源設定 (創造液態金屬的反光感)
+        // 1. 環境光
+        const ambientLight = new THREE.AmbientLight(0x222222);
+        scene.add(ambientLight);
+
+        // 2. 螢光綠主光源 (對應主題色)
+        const pointLight1 = new THREE.PointLight(0xccff00, 3, 100);
+        pointLight1.position.set(10, 10, 10);
+        scene.add(pointLight1);
+
+        // 3. 銳利的白色光源 (增加金屬高光)
+        const pointLight2 = new THREE.PointLight(0xffffff, 2, 100);
+        pointLight2.position.set(-10, -10, 10);
+        scene.add(pointLight2);
+
+        // 4. 深藍紫輔助光源 (增加色彩層次)
+        const pointLight3 = new THREE.PointLight(0x3300ff, 1, 100);
+        pointLight3.position.set(0, -10, -10);
+        scene.add(pointLight3);
+
+        // 動畫循環
+        let clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            // 旋轉
+            torusKnot.rotation.x = time * 0.2;
+            torusKnot.rotation.y = time * 0.3;
+            
+            // 輕微漂浮浮動效果
+            torusKnot.position.y = Math.sin(time) * 1.5;
+
+            // 讓燈光圍繞旋轉，製造出液態光影流動感
+            pointLight1.position.x = Math.sin(time * 0.5) * 15;
+            pointLight1.position.z = Math.cos(time * 0.5) * 15;
+
+            renderer.render(scene, camera);
+        }
+        
+        // 啟動動畫
+        animate();
+
+        // 視窗縮放自適應
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // 滑鼠移動追蹤 (互動感)
+        document.addEventListener('mousemove', (event) => {
+            const mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+            const mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+            
+            // 稍微轉動物件與相機對應滑鼠
+            torusKnot.rotation.z = mouseX * 0.2;
+            camera.position.x += (mouseX * 2 - camera.position.x) * 0.05;
+            camera.position.y += (mouseY * 2 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+        });
+    </script>
+</body>
+</html>
